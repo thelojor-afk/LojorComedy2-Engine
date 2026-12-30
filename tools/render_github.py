@@ -18,10 +18,10 @@ def load(name):
 parts={n:load(n) for n in ["arm.png","body.png","hand.png","head.png","headFocus.png","headShock.png","leg.png","legBend.png"]}
 def layer_part(canvas,im,xy,angle=0,pivot=None,flip=False):
     if flip: im=im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-    layer=Image.new("RGBA",canvas.size,(0,0,0,0)); layer.alpha_composite(im,xy)
     if angle:
-        layer=layer.rotate(angle,resample=Image.Resampling.BICUBIC,center=pivot or (xy[0]+im.width//2,xy[1]+im.height//2))
-    canvas.alpha_composite(layer)
+        local=(pivot[0]-xy[0],pivot[1]-xy[1]) if pivot else (im.width//2,im.height//2)
+        im=im.rotate(angle,resample=Image.Resampling.BICUBIC,center=local)
+    canvas.alpha_composite(im,xy)
 def font(size,bold=False):
     p="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
     return ImageFont.truetype(p,size)
