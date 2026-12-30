@@ -168,24 +168,26 @@ shutil.rmtree(tmp)
 final=OUT/"Frengki-Jangan-Takut-Memulai.mp4"
 audio_parts=[]
 for i,(_,line,narr) in enumerate(scenes):
-        for j,textline in enumerate((line,narr)):
+    for j,textline in enumerate((line,narr)):
         wav=OUT/f"tts_{i}_{j}.wav"
         subprocess.run([tts,"-v","id","-s","145","-a","165","-w",str(wav),textline],
                        stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True)
         audio_parts.append(wav)
+
 concat=OUT/"voice-list.txt"
-concat.write_text("".join(f"file '{p.as_posix()}'\n" for p in audio_parts))
+concat.write_text("".join(f"file '{p.as_posix()}'\\n" for p in audio_parts))
 voice=OUT/"voice-track.wav"
-subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",str(concat),"-ac","2","-ar","44100",str(voice)],check=True)
-    # quiet synthesized music bed
+subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",str(concat),
+                "-ac","2","-ar","44100",str(voice)],check=True)
+
 music=OUT/"music.wav"
 subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","lavfi","-i",
-      "sine=frequency=110:duration=35","-f","lavfi","-i","sine=frequency=164:duration=35",
-      "-filter_complex","[0:a]volume=0.035[a0];[1:a]volume=0.022[a1];[a0][a1]amix=inputs=2,afade=t=in:st=0:d=2,afade=t=out:st=32:d=3[m]",
-      "-map","[m]",str(music)],check=True)
+                "sine=frequency=110:duration=35","-f","lavfi","-i","sine=frequency=164:duration=35",
+                "-filter_complex","[0:a]volume=0.035[a0];[1:a]volume=0.022[a1];[a0][a1]amix=inputs=2,afade=t=in:st=0:d=2,afade=t=out:st=32:d=3[m]",
+                "-map","[m]",str(music)],check=True)
 subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(silent),"-i",str(voice),"-i",str(music),
-      "-filter_complex","[1:a]volume=1.0[v];[2:a]volume=0.45[m];[v][m]amix=inputs=2:duration=first[a]",
-      "-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-b:a","128k","-shortest",str(final)],check=True)
+                "-filter_complex","[1:a]volume=1.0[v];[2:a]volume=0.45[m];[v][m]amix=inputs=2:duration=first[a]",
+                "-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-b:a","128k","-shortest",str(final)],check=True)
 
 downloads=Path.home()/"storage"/"downloads"
 downloads.mkdir(parents=True,exist_ok=True)
