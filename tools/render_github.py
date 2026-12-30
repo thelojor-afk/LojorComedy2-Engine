@@ -17,7 +17,7 @@ def load(name):
     return Image.open(p).convert("RGBA").resize((round(Image.open(p).width*SCALE),round(Image.open(p).height*SCALE)),Image.Resampling.LANCZOS)
 parts={n:load(n) for n in ["arm.png","body.png","hand.png","head.png","headFocus.png","headShock.png","leg.png","legBend.png"]}
 def layer_part(canvas,im,xy,angle=0,pivot=None,flip=False):
-    if flip: im=Image.Transpose.FLIP_LEFT_RIGHT and im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    if flip: im=im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     layer=Image.new("RGBA",canvas.size,(0,0,0,0)); layer.alpha_composite(im,xy)
     if angle:
         layer=layer.rotate(angle,resample=Image.Resampling.BICUBIC,center=pivot or (xy[0]+im.width//2,xy[1]+im.height//2))
