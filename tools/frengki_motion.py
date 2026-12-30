@@ -9,6 +9,9 @@ OUT = ROOT / "output" / "frengki"
 PARTS = OUT / "parts"
 W, H, FPS = 720, 1280, 24
 DURATION = 7
+tts = shutil.which("espeak-ng") or shutil.which("espeak")
+if not tts:
+    sys.exit("Mesin suara belum ada. Jalankan: pkg install espeak-ng -y")
 OUT.mkdir(parents=True, exist_ok=True)
 
 def need(name):
@@ -162,30 +165,25 @@ subprocess.run(cmd,check=True)
 shutil.rmtree(tmp)
 
 # Local offline Indonesian speech. Try espeak-ng, then espeak.
-tts=shutil.which("espeak-ng") or shutil.which("espeak")
 final=OUT/"Frengki-Jangan-Takut-Memulai.mp4"
-if not tts:
-    print("VIDEO ANIMASI SELESAI, tetapi TTS belum tersedia.")
-    shutil.copy2(silent,final)
-else:
-    audio_parts=[]
-    for i,(_,line,narr) in enumerate(scenes):
+audio_parts=[]
+for i,(_,line,narr) in enumerate(scenes):
         for j,textline in enumerate((line,narr)):
-            wav=OUT/f"tts_{i}_{j}.wav"
-            subprocess.run([tts,"-v","id","-s","145","-a","165","-w",str(wav),textline],
-                           stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True)
-            audio_parts.append(wav)
-    concat=OUT/"voice-list.txt"
-    concat.write_text("".join(f"file '{p.as_posix()}'\n" for p in audio_parts))
-    voice=OUT/"voice-track.wav"
-    subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",str(concat),"-ac","2","-ar","44100",str(voice)],check=True)
+        wav=OUT/f"tts_{i}_{j}.wav"
+        subprocess.run([tts,"-v","id","-s","145","-a","165","-w",str(wav),textline],
+                       stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True)
+        audio_parts.append(wav)
+concat=OUT/"voice-list.txt"
+concat.write_text("".join(f"file '{p.as_posix()}'\n" for p in audio_parts))
+voice=OUT/"voice-track.wav"
+subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",str(concat),"-ac","2","-ar","44100",str(voice)],check=True)
     # quiet synthesized music bed
-    music=OUT/"music.wav"
-    subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","lavfi","-i",
+music=OUT/"music.wav"
+subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","lavfi","-i",
       "sine=frequency=110:duration=35","-f","lavfi","-i","sine=frequency=164:duration=35",
       "-filter_complex","[0:a]volume=0.035[a0];[1:a]volume=0.022[a1];[a0][a1]amix=inputs=2,afade=t=in:st=0:d=2,afade=t=out:st=32:d=3[m]",
       "-map","[m]",str(music)],check=True)
-    subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(silent),"-i",str(voice),"-i",str(music),
+subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(silent),"-i",str(voice),"-i",str(music),
       "-filter_complex","[1:a]volume=1.0[v];[2:a]volume=0.45[m];[v][m]amix=inputs=2:duration=first[a]",
       "-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-b:a","128k","-shortest",str(final)],check=True)
 
