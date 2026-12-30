@@ -130,7 +130,8 @@ scenes=[
  ("BUKTI NYATA","Jangan takut memulai dari bawah. Yang penting jangan berhenti melangkah!","Mimpi tidak terwujud karena menunggu. Mimpi terwujud karena tindakan.")
 ]
 font_title=font(42); font_sub=font(30,False)
-frames=[]
+tmp=OUT/"frames"; tmp.mkdir(exist_ok=True)
+frame_index=0
 for si,(title,dialogue,narration) in enumerate(scenes):
     # voice rendered separately below; each scene animates the character continuously
     for fi in range(DURATION*FPS):
@@ -151,13 +152,11 @@ for si,(title,dialogue,narration) in enumerate(scenes):
         d.rounded_rectangle((28,1050,692,1235),radius=24,fill=(4,10,18,225))
         for j,line in enumerate(lines[:3]):
             d.text((52,1080+j*42),line,font=font_sub,fill="white")
-        frames.append(frame.convert("RGB"))
+        frame.convert("RGB").save(tmp/f"{frame_index:05d}.jpg",quality=88)
+        frame_index += 1
 
 silent=OUT/"Frengki-motion-silent.mp4"
-# Encode frames through a temporary numbered sequence to avoid huge RAM use.
-tmp=OUT/"frames"; tmp.mkdir(exist_ok=True)
-for i,fr in enumerate(frames):
-    fr.save(tmp/f"{i:05d}.jpg",quality=88)
+# Encode numbered frames after rendering; frames are written incrementally to save RAM.
 cmd=["ffmpeg","-hide_banner","-loglevel","error","-y","-framerate",str(FPS),"-i",str(tmp/"%05d.jpg"),"-c:v","libx264","-preset","ultrafast","-pix_fmt","yuv420p",str(silent)]
 subprocess.run(cmd,check=True)
 shutil.rmtree(tmp)
