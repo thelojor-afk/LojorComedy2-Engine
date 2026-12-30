@@ -1,0 +1,37 @@
+name: Render Frengki story video
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/render-frengki.yml"
+      - "tools/render_github.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout engine
+        uses: actions/checkout@v4
+      - name: Checkout CC0 character pose assets
+        uses: actions/checkout@v4
+        with:
+          repository: Tiddybub/2d-assets
+          path: external-assets
+      - name: Install rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip
+          python -m pip install pillow gTTS
+      - name: Render MP4
+        run: python tools/render_github.py
+      - name: Upload finished video
+        uses: actions/upload-artifact@v4
+        with:
+          name: Frengki-Jangan-Takut-Memulai
+          path: rendered/Frengki-Jangan-Takut-Memulai.mp4
+          if-no-files-found: error
+          retention-days: 14
