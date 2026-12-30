@@ -18,7 +18,7 @@ def get_pose(name):
 poses = {
  "idle":get_pose("idle"), "hurt":get_pose("hurt"), "think":get_pose("think"),
  "talk":get_pose("talk"), "walk":[get_pose(f"walk{i}") for i in range(8)],
- "cheer":get_pose("cheer0")
+ "cheer":get_pose("cheer0"), "cheer1":get_pose("cheer1"), "show":get_pose("show"), "fall":get_pose("fallDown"), "hit":get_pose("hit"), "interact":get_pose("interact")
 }
 try:
     title_font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",42)
@@ -58,18 +58,40 @@ for si,(heading,narration,dialogue,pose_name,c1,c2) in enumerate(scenes):
         bg=gradient(c1,c2); d=ImageDraw.Draw(bg)
         # cinematic soft sun and ground
         d.ellipse((505,135,645,275),fill=(255,220,145,180))
+        cloud_x=int((t*95) % 900)-150
+        d.ellipse((cloud_x,205,cloud_x+145,250),fill=(255,255,255,38))
+        d.ellipse((cloud_x+35,185,cloud_x+110,245),fill=(255,255,255,38))
+        for k in range(9):
+            px=int((k*91+t*48) % W); py=int(300+(k*67)%470+math.sin(t*math.tau+k)*9)
+            d.ellipse((px,py,px+5,py+5),fill=(255,232,174,105))
         d.ellipse((-100,800,820,1250),fill=(22,38,45,255))
         d.rounded_rectangle((30,35,690,132),radius=25,fill=(7,14,28,215))
         d.text((55,60),heading,font=title_font,fill=(255,222,130,255))
         # animate full-body character with actual changing poses per scene
-        current=poses["walk"][int(t*8)%8] if pose_name=="walk" else pose
+        acting = {
+            "idle":[poses["idle"],poses["talk"],poses["idle"],poses["talk"]],
+            "hurt":[poses["hurt"],poses["fall"],poses["hurt"],poses["hit"]],
+            "think":[poses["think"],poses["interact"],poses["think"],poses["show"]],
+            "walk":poses["walk"],
+            "cheer":[poses["cheer"],poses["cheer1"],poses["show"],poses["cheer1"]]
+        }[pose_name]
+        current=acting[int(t*len(acting)*2)%len(acting)]
         ch=current.copy()
         scale=min(560/ch.height, 510/ch.width)
         ch=ch.resize((int(ch.width*scale),int(ch.height*scale)),Image.Resampling.LANCZOS)
-        bob=int(math.sin(t*math.tau*2)*8)
-        x=(W-ch.width)//2 + (int((t-.5)*42) if pose_name=="walk" else 0)
+        bob=int(math.sin(t*math.tau*2)*10)
+        travel = int((t-.5)*170) if pose_name=="walk" else int(math.sin(t*math.tau)*12)
+        x=(W-ch.width)//2 + travel
         y=300+(570-ch.height)//2+bob
         bg.alpha_composite(ch,(x,y))
+        # Animated speech balloon
+        d=ImageDraw.Draw(bg)
+        if f % 48 < 40:
+            d.rounded_rectangle((92,805,628,918),radius=25,fill=(250,248,236,245),outline=(28,42,58,255),width=4)
+            d.polygon([(340,918),(380,918),(360,945)],fill=(250,248,236,245))
+            for j,line in enumerate(wrap(d,dialogue,small_font,470)[:2]):
+                bb=d.textbbox((0,0),line,font=small_font)
+                d.text(((W-(bb[2]-bb[0]))//2,830+j*34),line,font=small_font,fill=(25,38,52,255))
         # scene caption panel
         d=ImageDraw.Draw(bg)
         d.rounded_rectangle((28,960,692,1238),radius=28,fill=(5,12,24,235))
