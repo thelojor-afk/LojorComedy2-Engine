@@ -1,0 +1,57 @@
+[
+  {
+    "name": "arm.png",
+    "width": 40,
+    "height": 60
+  },
+  {
+    "name": "back.png",
+    "width": 101,
+    "height": 131
+  },
+  {
+    "name": "body.png",
+    "width": 74,
+    "height": 88
+  },
+  {
+    "name": "bodyBack.png",
+    "width": 74,
+    "height": 88
+  },
+  {
+    "name": "hand.png",
+    "width": 30,
+    "height": 34
+  },
+  {
+    "name": "head.png",
+    "width": 106,
+    "height": 84
+  },
+  {
+    "name": "headBack.png",
+    "width": 106,
+    "height": 130
+  },
+  {
+    "name": "headFocus.png",
+    "width": 106,
+    "height": 84
+  },
+  {
+    "name": "headShock.png",
+    "width": 106,
+    "height": 84
+  },
+  {
+    "name": "leg.png",
+    "width": 36,
+    "height": 58
+  },
+  {
+    "name": "legBend.png",
+    "width": 46,
+    "height": 58
+  }
+]

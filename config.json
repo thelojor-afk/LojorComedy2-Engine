@@ -1,0 +1,10 @@
+{
+  "project": "Lojor Comedy 2.0",
+  "visual_style": "semi-realistic",
+  "resolution": [720, 1280],
+  "fps": 24,
+  "default_duration": 60,
+  "voice_system": "multi",
+  "generation_mode": "automatic",
+  "render_engine": "frame_by_frame"
+}

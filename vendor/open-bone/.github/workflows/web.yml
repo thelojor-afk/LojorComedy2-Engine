@@ -1,0 +1,46 @@
+# Editor, TypeScript runtime and packages: typecheck, tests (including the conformance drift test) and the editor build.
+name: Web
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "!docs/**"
+      - "!apps/website/**" # website.yml
+      - "!runtimes/**"
+      - "runtimes/flutter/openbone/example/assets/**" # a test compares these copies with examples/
+      - "!.github/**"
+      - ".github/workflows/web.yml"
+  pull_request:
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "!docs/**"
+      - "!apps/website/**" # website.yml
+      - "!runtimes/**"
+      - "runtimes/flutter/openbone/example/assets/**" # a test compares these copies with examples/
+      - "!.github/**"
+      - ".github/workflows/web.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm version:check
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
