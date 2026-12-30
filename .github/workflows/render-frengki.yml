@@ -16,6 +16,12 @@ jobs:
     steps:
       - name: Checkout engine and original Frengki assets
         uses: actions/checkout@v4
+      - name: Install rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip
+          python -m pip install pillow gTTS
       - name: Verify original character assets
         run: |
           test "$(find output/frengki/parts -maxdepth 1 -name '*.png' | wc -l)" -eq 13
@@ -27,12 +33,6 @@ jobs:
               im.verify()
               print(p.name, "OK")
           PY
-      - name: Install rendering dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
-          python -m pip install --upgrade pip
-          python -m pip install pillow gTTS
       - name: Render video from Frengki's original parts
         run: python tools/render_frengki_original.py
       - name: Verify MP4 output
