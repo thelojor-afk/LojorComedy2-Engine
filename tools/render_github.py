@@ -75,7 +75,7 @@ for si,(heading,narration,dialogue,pose_name,c1,c2) in enumerate(scenes):
         d.rounded_rectangle((28,960,692,1238),radius=28,fill=(5,12,24,235))
         for j,line in enumerate(wrap(d,narration,body_font,590)[:2]):
             d.text((55,990+j*42),line,font=body_font,fill=(230,239,248,255))
-        d.rounded_rectangle((50,1090,670,1208),radius=20,fill=(255,255,255,24),outline=(255,255,255,90),width=2)
+        d.rounded_rectangle((50,1090,670,1208),radius=20,fill=(27,43,64,255),outline=(255,215,120,255),width=2)
         for j,line in enumerate(wrap(d,dialogue,small_font,555)[:2]):
             d.text((72,1110+j*35),line,font=small_font,fill=(255,224,137,255))
         bg.convert("RGB").save(FRAMES/f"{idx:05d}.jpg",quality=90)
