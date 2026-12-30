@@ -175,7 +175,7 @@ for i,(_,line,narr) in enumerate(scenes):
         audio_parts.append(wav)
 
 concat=OUT/"voice-list.txt"
-concat.write_text("".join(f"file '{p.as_posix()}'\\n" for p in audio_parts))
+concat.write_text("".join(f"file '{p.as_posix()}'\n" for p in audio_parts))
 voice=OUT/"voice-track.wav"
 subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",str(concat),
                 "-ac","2","-ar","44100",str(voice)],check=True)
