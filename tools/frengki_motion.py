@@ -10,8 +10,12 @@ PARTS = OUT / "parts"
 W, H, FPS = 720, 1280, 24
 DURATION = 7
 tts = shutil.which("espeak-ng") or shutil.which("espeak")
-if not tts:
-    sys.exit("Mesin suara belum ada. Jalankan: pkg install espeak-ng -y")
+try:
+    from gtts import gTTS
+except ImportError:
+    gTTS = None
+if not tts and gTTS is None:
+    sys.exit("Mesin suara belum tersedia. Jalankan: pip install gTTS")
 OUT.mkdir(parents=True, exist_ok=True)
 
 def need(name):
@@ -169,9 +173,13 @@ final=OUT/"Frengki-Jangan-Takut-Memulai.mp4"
 audio_parts=[]
 for i,(_,line,narr) in enumerate(scenes):
     for j,textline in enumerate((line,narr)):
-        wav=OUT/f"tts_{i}_{j}.wav"
-        subprocess.run([tts,"-v","id","-s","145","-a","165","-w",str(wav),textline],
-                       stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True)
+        if tts:
+            wav=OUT/f"tts_{i}_{j}.wav"
+            subprocess.run([tts,"-v","id","-s","145","-a","165","-w",str(wav),textline],
+                           stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True)
+        else:
+            wav=OUT/f"tts_{i}_{j}.mp3"
+            gTTS(text=textline, lang="id").save(str(wav))
         audio_parts.append(wav)
 
 concat=OUT/"voice-list.txt"
